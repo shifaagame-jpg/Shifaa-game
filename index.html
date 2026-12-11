@@ -284,7 +284,7 @@
       white-space: nowrap;
     }
 
-    /* لوحة الخلايا (8 خلايا متناسقة 3 - 2 - 3) */
+    /* لوحة الخلايا (10 خلايا متناسقة 3 - 4 - 3 بحجم متوازن مثل المشروع الأول) */
     .board-wrap {
       width: 100%;
       display: flex;
@@ -295,7 +295,7 @@
 
     svg#honeycomb {
       width: 100%;
-      max-width: 430px;
+      max-width: 490px;
       height: auto;
       display: block;
       overflow: visible;
@@ -323,7 +323,7 @@
 
     .hex-poly {
       stroke: var(--hex-stroke);
-      stroke-width: 4.2;
+      stroke-width: 4;
       stroke-linejoin: round;
       transition: fill 0.25s ease, filter 0.15s ease;
     }
@@ -331,13 +331,13 @@
     .hex-inner {
       fill: none;
       stroke: rgba(255, 255, 255, 0.24);
-      stroke-width: 1.5;
+      stroke-width: 1.4;
       pointer-events: none;
     }
 
     .hex-letter {
       fill: var(--text);
-      font-size: 40px;
+      font-size: 34px;
       font-weight: 900;
       text-anchor: middle;
       dominant-baseline: central;
@@ -349,7 +349,7 @@
 
     .hex-check {
       fill: rgba(255, 255, 255, 0.94);
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 900;
       text-anchor: middle;
       pointer-events: none;
@@ -829,11 +829,11 @@
       <div class="progress-track">
         <div id="progressFill" class="progress-fill"></div>
       </div>
-      <div id="progressLabel" class="progress-label">المكتسب: 0 من 8</div>
+      <div id="progressLabel" class="progress-label">المكتسب: 0 من 10</div>
     </div>
 
     <main class="board-wrap">
-      <svg id="honeycomb" viewBox="0 0 460 364" role="group" aria-label="خلية الحروف">
+      <svg id="honeycomb" viewBox="0 0 540 315" role="group" aria-label="خلية الحروف">
         <defs>
           <linearGradient id="gradCoral" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#ff8c80"/>
@@ -913,7 +913,7 @@
         <span class="badge-letter gold">❓ طريقة لعب «شفاء في حرف»</span>
       </div>
       <ul class="rules-list">
-        <li>يتنافس فريقان على كسب <strong>8 خلايا</strong>؛ كل حرف يمثّل أول حرف من إجابة السؤال في الطب النبوي.</li>
+        <li>يتنافس فريقان على كسب <strong>10 خلايا</strong>؛ كل حرف يمثّل أول حرف من إجابة السؤال في الطب النبوي.</li>
         <li>الإجابة الصحيحة تمنح الفريق لون الخلية ونقطة، وتُظهر <strong>التأصيل الشرعي</strong> و<strong>الفائدة الصحية</strong>.</li>
         <li>يمكن لأي فريق الضغط على خلية الفريق المنافس لمحاولة <strong>سرقتها</strong> عند الإجابة الصحيحة.</li>
         <li><strong>⭐ سؤال التحدي الذهبي:</strong> سؤال إضافي خاص يمنح <strong>نقطتين</strong> لكسر التعادل أو قلب النتيجة.</li>
@@ -950,7 +950,7 @@
   </div>
 
   <script>
-    // 8 خلايا منتقاة وموثّقة في الطب النبوي (توزيع متماثل: 3 فوق، 2 بالوسط، 3 تحت)
+    // 10 خلايا منتقاة وموثّقة في الطب النبوي (توزيع متماثل: 3 فوق، 4 بالوسط، 3 تحت)
     const cellsData = [
       // الصف الأول (3)
       {
@@ -978,7 +978,7 @@
         info: "غني بالألياف والبوتاسيوم ومضادات الأكسدة، ويمدّ الجسم بطاقة طبيعية ويدعم صحة الجهاز الهضمي."
       },
 
-      // الصف الثاني (2)
+      // الصف الثاني (4)
       {
         id: 3, row: 1, col: 0, letter: "ز",
         question: "ما الزيت المبارك الذي أوصى النبي ﷺ بأكله والادهان به لكونه من شجرة مباركة؟",
@@ -995,10 +995,8 @@
         evidence: "قال النبي ﷺ: «السِّوَاكُ مَطْهَرَةٌ لِلْفَمِ، مَرْضَاةٌ لِلرَّبِّ» (علّقه البخاري بصيغة الجزم، ورواه النسائي وأحمد، وصححه الألباني).",
         info: "يحتوي عود الأراك على مركبات طبيعية تقلّل بكتيريا الفم، وتساعد في حماية اللثة وتنظيف الأسنان وتطييب رائحة الفم."
       },
-
-      // الصف الثالث (3)
       {
-        id: 5, row: 2, col: 0, letter: "م",
+        id: 5, row: 1, col: 2, letter: "م",
         question: "ما الماء المبارك الذي يُستحب شربه بنية الشفاء، وقال عنه النبي ﷺ إنه «طعام طُعم»؟",
         options: ["ماء زمزم", "ماء المطر", "ماء العيون"],
         answer: "ماء زمزم",
@@ -1006,20 +1004,38 @@
         info: "ماء نقي غني بالمعادن الذائبة كالكالسيوم والمغنيسيوم، ويساعد في ترطيب الجسم وتعويض الأملاح الطبيعية."
       },
       {
-        id: 6, row: 2, col: 1, letter: "ش",
+        id: 6, row: 1, col: 3, letter: "ش",
         question: "ما الحبوب التي يُصنع منها حساء «التلبينة» النبوي، وهو طعام يريح قلب المريض ويُخفف بعض الحزن؟",
         options: ["الشعير", "الشوفان", "شرائح القمح"],
         answer: "الشعير",
         evidence: "قال النبي ﷺ: «التَّلْبِينَةُ مُجِمَّةٌ لِفُؤَادِ المَرِيضِ، تَذْهَبُ بِبَعْضِ الحُزْنِ» (متفق عليه: البخاري ومسلم).",
         info: "غني بالألياف القابلة للذوبان (البيتا جلوكان) والمعادن، ويساعد في تحسين الهضم والشبع وتنظيم مستوى السكر في الدم."
       },
+
+      // الصف الثالث (3)
       {
-        id: 7, row: 2, col: 2, letter: "ث",
+        id: 7, row: 2, col: 0, letter: "ث",
         question: "ما المقدار الذي أوصى به النبي ﷺ للطعام عند الأكل للحفاظ على الصحة وتجنّب التخمة؟",
         options: ["ثلث المعدة", "ثُمن المعدة", "ثلاثة أرباع المعدة"],
         answer: "ثلث المعدة",
         evidence: "قال النبي ﷺ: «فَإِنْ كَانَ لَا مَحَالَةَ؛ فَثُلُثٌ لِطَعَامِهِ، وَثُلُثٌ لِشَرَابِهِ، وَثُلُثٌ لِنَفَسِهِ» (رواه الترمذي وابن ماجه، وصححه الألباني).",
         info: "قاعدة وقائية ذهبية تحمي من عسر الهضم والتخمة وزيادة الوزن، وتساعد على النشاط والتنفس المريح."
+      },
+      {
+        id: 8, row: 2, col: 1, letter: "ي",
+        question: "ما الثمرة التي أنبتها الله على نبيه يونس عليه السلام في القرآن، وكان النبي ﷺ يحبّها ويتتبّعها في الطعام؟",
+        options: ["اليقطين", "اليانسون", "اليوسفي"],
+        answer: "اليقطين",
+        evidence: "قال الله تعالى: ﴿وَأَنبَتْنَا عَلَيْهِ شَجَرَةً مِّن يَقْطِينٍ﴾ [الصافات: 146]، وثبت في الصحيحين (البخاري ومسلم) محبة النبي ﷺ للدُّبَّاء وهو اليقطين.",
+        info: "سهل الهضم ولطيف على المعدة، وغني بالماء والألياف والبيتاكاروتين (فيتامين أ) المفيد للبصر والمناعة."
+      },
+      {
+        id: 9, row: 2, col: 2, letter: "ط",
+        question: "ما المرض المعدي الذي وضع له النبي ﷺ قاعدة الحجر الصحي بقوله: «إذا سمعتم به بأرض فلا تقدموا عليه، وإذا وقع بأرض وأنتم بها فلا تخرجوا فراراً منه»؟",
+        options: ["الطاعون", "الطفيليات", "الطحال"],
+        answer: "الطاعون",
+        evidence: "قال النبي ﷺ في الطاعون: «إِذَا سَمِعْتُمْ بِهِ بِأَرْضٍ فَلَا تَقْدَمُوا عَلَيْهِ، وَإِذَا وَقَعَ بِأَرْضٍ وَأَنْتُمْ بِهَا فَلَا تَخْرُجُوا فِرَارًا مِنْهُ» (متفق عليه: البخاري ومسلم).",
+        info: "يمثّل هذا التوجيه النبوي الأساس العلمي الحديث للحجر الصحي وعزل بؤر العدوى للحدّ من انتشار الأوبئة وحماية المجتمع."
       }
     ];
 
@@ -1152,18 +1168,18 @@
       const container = document.getElementById("hexContainer");
       container.innerHTML = "";
 
-      const r = 68;
-      const dx = r * Math.sqrt(3) + 6;
-      const dy = r * 1.5 + 4;
-      const rowCounts = { 0: 3, 1: 2, 2: 3 };
-      const totalWidth = 460;
+      const r = 56;
+      const dx = r * Math.sqrt(3) + 5;
+      const dy = r * 1.5 + 3;
+      const rowCounts = { 0: 3, 1: 4, 2: 3 };
+      const totalWidth = 540;
 
       cellsData.forEach((cell) => {
         const countInRow = rowCounts[cell.row];
         const rowSpan = (countInRow - 1) * dx;
         const startX = (totalWidth - rowSpan) / 2;
         const cx = startX + cell.col * dx;
-        const cy = 76 + cell.row * dy;
+        const cy = 66 + cell.row * dy;
 
         const owner = owners[cell.id];
         let fill = "url(#gradCoral)";
@@ -1184,12 +1200,12 @@
 
         const inner = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
         inner.setAttribute("class", "hex-inner");
-        inner.setAttribute("points", getHexPoints(cx, cy, r - 8));
+        inner.setAttribute("points", getHexPoints(cx, cy, r - 7));
 
         const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
         text.setAttribute("class", "hex-letter");
         text.setAttribute("x", cx);
-        text.setAttribute("y", owner ? cy - 6 : cy);
+        text.setAttribute("y", owner ? cy - 5 : cy);
         text.textContent = cell.letter;
 
         g.appendChild(poly);
@@ -1200,7 +1216,7 @@
           const check = document.createElementNS("http://www.w3.org/2000/svg", "text");
           check.setAttribute("class", "hex-check");
           check.setAttribute("x", cx);
-          check.setAttribute("y", cy + 33);
+          check.setAttribute("y", cy + 28);
           check.textContent = "✓";
           g.appendChild(check);
         }
