@@ -76,7 +76,7 @@
     .app {
       position: relative;
       z-index: 1;
-      max-width: 740px;
+      max-width: 720px;
       margin: 0 auto;
       padding: max(14px, env(safe-area-inset-top)) 14px max(26px, env(safe-area-inset-bottom));
       display: flex;
@@ -284,18 +284,18 @@
       white-space: nowrap;
     }
 
-    /* لوحة الخلايا */
+    /* لوحة الخلايا (8 خلايا متناسقة 3 - 2 - 3) */
     .board-wrap {
       width: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 6px 0 2px;
+      padding: 4px 0 2px;
     }
 
     svg#honeycomb {
       width: 100%;
-      max-width: 590px;
+      max-width: 430px;
       height: auto;
       display: block;
       overflow: visible;
@@ -323,7 +323,7 @@
 
     .hex-poly {
       stroke: var(--hex-stroke);
-      stroke-width: 4;
+      stroke-width: 4.2;
       stroke-linejoin: round;
       transition: fill 0.25s ease, filter 0.15s ease;
     }
@@ -331,13 +331,13 @@
     .hex-inner {
       fill: none;
       stroke: rgba(255, 255, 255, 0.24);
-      stroke-width: 1.4;
+      stroke-width: 1.5;
       pointer-events: none;
     }
 
     .hex-letter {
       fill: var(--text);
-      font-size: 35px;
+      font-size: 40px;
       font-weight: 900;
       text-anchor: middle;
       dominant-baseline: central;
@@ -348,8 +348,8 @@
     }
 
     .hex-check {
-      fill: rgba(255, 255, 255, 0.92);
-      font-size: 15px;
+      fill: rgba(255, 255, 255, 0.94);
+      font-size: 17px;
       font-weight: 900;
       text-anchor: middle;
       pointer-events: none;
@@ -829,11 +829,11 @@
       <div class="progress-track">
         <div id="progressFill" class="progress-fill"></div>
       </div>
-      <div id="progressLabel" class="progress-label">0 / 14 خلية</div>
+      <div id="progressLabel" class="progress-label">المكتسب: 0 من 8</div>
     </div>
 
     <main class="board-wrap">
-      <svg id="honeycomb" viewBox="0 0 660 365" role="group" aria-label="خلية الحروف">
+      <svg id="honeycomb" viewBox="0 0 460 364" role="group" aria-label="خلية الحروف">
         <defs>
           <linearGradient id="gradCoral" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#ff8c80"/>
@@ -913,7 +913,7 @@
         <span class="badge-letter gold">❓ طريقة لعب «شفاء في حرف»</span>
       </div>
       <ul class="rules-list">
-        <li>يتنافس فريقان على كسب <strong>14 خلية</strong>؛ كل حرف يمثّل أول حرف من إجابة السؤال في الطب النبوي.</li>
+        <li>يتنافس فريقان على كسب <strong>8 خلايا</strong>؛ كل حرف يمثّل أول حرف من إجابة السؤال في الطب النبوي.</li>
         <li>الإجابة الصحيحة تمنح الفريق لون الخلية ونقطة، وتُظهر <strong>التأصيل الشرعي</strong> و<strong>الفائدة الصحية</strong>.</li>
         <li>يمكن لأي فريق الضغط على خلية الفريق المنافس لمحاولة <strong>سرقتها</strong> عند الإجابة الصحيحة.</li>
         <li><strong>⭐ سؤال التحدي الذهبي:</strong> سؤال إضافي خاص يمنح <strong>نقطتين</strong> لكسر التعادل أو قلب النتيجة.</li>
@@ -950,9 +950,9 @@
   </div>
 
   <script>
-    // 14 خلية في الطب النبوي — أسئلة واضحة وميسّرة، خيارات متقاربة، وإملاء وتأصيل شرعي دقيق
+    // 8 خلايا منتقاة وموثّقة في الطب النبوي (توزيع متماثل: 3 فوق، 2 بالوسط، 3 تحت)
     const cellsData = [
-      // الصف الأول (5)
+      // الصف الأول (3)
       {
         id: 0, row: 0, col: 0, letter: "ع",
         question: "ما المادة الطبيعية التي ورد في القرآن الكريم أن فيها شفاءً للناس، وأوصى بها النبي ﷺ لعلاج ألم البطن؟",
@@ -977,34 +977,36 @@
         evidence: "قال النبي ﷺ: «مَنْ تَصَبَّحَ كُلَّ يَوْمٍ سَبْعَ تَمَرَاتٍ عَجْوَةً، لَمْ يَضُرَّهُ فِي ذَلِكَ اليَوْمِ سُمٌّ وَلَا سِحْرٌ» (متفق عليه: البخاري ومسلم).",
         info: "غني بالألياف والبوتاسيوم ومضادات الأكسدة، ويمدّ الجسم بطاقة طبيعية ويدعم صحة الجهاز الهضمي."
       },
+
+      // الصف الثاني (2)
       {
-        id: 3, row: 0, col: 3, letter: "ز",
-        question: "ما الزيت المبارك الذي أوصى النبي ﷺ بأكله والادهان به؟",
+        id: 3, row: 1, col: 0, letter: "ز",
+        question: "ما الزيت المبارك الذي أوصى النبي ﷺ بأكله والادهان به لكونه من شجرة مباركة؟",
         options: ["زيت الزيتون", "زيت السمسم", "زيت الزنجبيل"],
         answer: "زيت الزيتون",
-        evidence: "قال النبي ﷺ: «كُلُوا الزَّيْتَ وَادَّهِنُوا بِهِ؛ فَإِنَّهُ مِنْ شَجَرَةٍ مُبَارَكَةٍ» (رواه الترمذي، وصححه الألباني).",
+        evidence: "قال النبي ﷺ: «كُلُوا الزَّيْتَ وَادَّهِنُوا بِهِ؛ فَإِنَّهُ مِنْ شَجَرَةٍ مُبَارَكَةٍ» (رواه الترمذي، وصححه الألباني)، وذُكرت شجرته المباركة في القرآن الكريم.",
         info: "غني بالدهون غير المشبعة النافعة ومضادات الأكسدة، ويدعم صحة القلب وترطيب الجلد ضمن نظام غذائي متوازن."
       },
       {
-        id: 4, row: 0, col: 4, letter: "س",
+        id: 4, row: 1, col: 1, letter: "س",
         question: "ما الأداة النبوية التي تُستخدم لتنظيف الفم والأسنان، ووصفها النبي ﷺ بأنها «مطهرة للفم مرضاة للرب»؟",
         options: ["السواك (عود الأراك)", "ساق السدر", "سعف النخل"],
         answer: "السواك (عود الأراك)",
-        evidence: "قال النبي ﷺ: «السِّوَاكُ مَطْهَرَةٌ لِلْفَمِ، مَرْضَاةٌ لِلرَّبِّ» (رواه النسائي وأحمد، وعلّقه البخاري بصيغة الجزم، وصححه الألباني).",
+        evidence: "قال النبي ﷺ: «السِّوَاكُ مَطْهَرَةٌ لِلْفَمِ، مَرْضَاةٌ لِلرَّبِّ» (علّقه البخاري بصيغة الجزم، ورواه النسائي وأحمد، وصححه الألباني).",
         info: "يحتوي عود الأراك على مركبات طبيعية تقلّل بكتيريا الفم، وتساعد في حماية اللثة وتنظيف الأسنان وتطييب رائحة الفم."
       },
 
-      // الصف الثاني (4)
+      // الصف الثالث (3)
       {
-        id: 5, row: 1, col: 0, letter: "م",
+        id: 5, row: 2, col: 0, letter: "م",
         question: "ما الماء المبارك الذي يُستحب شربه بنية الشفاء، وقال عنه النبي ﷺ إنه «طعام طُعم»؟",
         options: ["ماء زمزم", "ماء المطر", "ماء العيون"],
         answer: "ماء زمزم",
-        evidence: "قال النبي ﷺ عن زمزم: «إِنَّهَا مُبَارَكَةٌ، إِنَّهَا طَعَامُ طُعْمٍ» (صحيح مسلم)، وورد في الحديث: «مَاءُ زَمْزَمَ لِمَا شُرِبَ لَهُ» (رواه ابن ماجه، وصححه الألباني).",
+        evidence: "قال النبي ﷺ عن زمزم: «إِنَّهَا مُبَارَكَةٌ، إِنَّهَا طَعَامُ طُعْمٍ» (صحيح مسلم)، وفي حديث آخر: «مَاءُ زَمْزَمَ لِمَا شُرِبَ لَهُ» (رواه ابن ماجه، وصححه الألباني).",
         info: "ماء نقي غني بالمعادن الذائبة كالكالسيوم والمغنيسيوم، ويساعد في ترطيب الجسم وتعويض الأملاح الطبيعية."
       },
       {
-        id: 6, row: 1, col: 1, letter: "ش",
+        id: 6, row: 2, col: 1, letter: "ش",
         question: "ما الحبوب التي يُصنع منها حساء «التلبينة» النبوي، وهو طعام يريح قلب المريض ويُخفف بعض الحزن؟",
         options: ["الشعير", "الشوفان", "شرائح القمح"],
         answer: "الشعير",
@@ -1012,57 +1014,7 @@
         info: "غني بالألياف القابلة للذوبان (البيتا جلوكان) والمعادن، ويساعد في تحسين الهضم والشبع وتنظيم مستوى السكر في الدم."
       },
       {
-        id: 7, row: 1, col: 2, letter: "ق",
-        question: "ما العود النباتي الذي ذكر النبي ﷺ أن فيه «سبعة أشفية»؟",
-        options: ["القسط الهندي", "القرفة", "القرنفل"],
-        answer: "القسط الهندي",
-        evidence: "قال النبي ﷺ: «عَلَيْكُمْ بِهَذَا العُودِ الهِنْدِيِّ؛ فَإِنَّ فِيهِ سَبْعَةَ أَشْفِيَةٍ» (متفق عليه: البخاري ومسلم).",
-        info: "يُعرف بخصائصه المهدئة ودعمه للجهاز التنفسي والمناعة، ويُراعى استخدامه باعتدال وبإشراف مختص."
-      },
-      {
-        id: 8, row: 1, col: 3, letter: "ك",
-        question: "ما النبات البري الموسمي (الفقع) الذي ورد في الحديث الصحيح أن ماءه شفاءٌ للعين؟",
-        options: ["الكمأة", "الكراث البري", "الكزبرة البرية"],
-        answer: "الكمأة",
-        evidence: "قال النبي ﷺ: «الكَمْأَةُ مِنَ المَنِّ، وَمَاؤُهَا شِفَاءٌ لِلْعَيْنِ» (متفق عليه: البخاري ومسلم).",
-        info: "من الفطريات البرية الموسمية الغنية بالبروتينات والأملاح المعدنية ومضادات الأكسدة، وتُغسل وتُطهى جيداً قبل تناولها."
-      },
-
-      // الصف الثالث (5)
-      {
-        id: 9, row: 2, col: 0, letter: "ر",
-        question: "ما الوسيلة العلاجية التي داوى بها الصحابي سيدَ القوم اللديغ بقراءة سورة الفاتحة، فأقرّه النبي ﷺ على ذلك؟",
-        options: ["الرقية الشرعية", "ربط موضع اللدغة", "رشّ الماء البارد"],
-        answer: "الرقية الشرعية",
-        evidence: "ثبت في الصحيحين أن الصحابي رقى اللديغ بفاتحة الكتاب فبرئ، فقال النبي ﷺ: «وَمَا يُدْرِيكَ أَنَّهَا رُقْيَةٌ؟» (متفق عليه: البخاري ومسلم).",
-        info: "تمنح الرقية الشرعية طمأنينة نفسية وتُخفف القلق والتوتر، مما يدعم توازن النفس واستجابة الجسم للشفاء."
-      },
-      {
-        id: 10, row: 2, col: 1, letter: "ل",
-        question: "ما المشروب الطبيعي الذي أخبر النبي ﷺ أنه يُغني عن الطعام والشراب معاً؟",
-        options: ["اللبن", "ليمون بالعسل", "لبّ التمر المنقوع"],
-        answer: "اللبن",
-        evidence: "قال النبي ﷺ: «فَإِنَّهُ لَيْسَ شَيْءٌ يُجْزِئُ مِنَ الطَّعَامِ وَالشَّرَابِ إِلَّا اللَّبَنَ» (رواه أبو داود والترمذي، وحسّنه الألباني).",
-        info: "غذاء متكامل يحتوي على البروتين والكالسيوم والفيتامينات اللازمة لصحة العظام والعضلات وإمداد الجسم بالطاقة."
-      },
-      {
-        id: 11, row: 2, col: 2, letter: "خ",
-        question: "ما السائل الغذائي الذي مدحه النبي ﷺ في الحديث الصحيح بقوله: «نعم الإدام هو»؟",
-        options: ["الخل", "خلاصة الرمان", "خليط الخردل"],
-        answer: "الخل",
-        evidence: "قال النبي ﷺ: «نِعْمَ الإِدَامُ الخَلُّ» (رواه مسلم في صحيحه).",
-        info: "يُستخدم باعتدال مع الأطعمة، ويساعد في تحسين الهضم وتنظيم ارتفاع السكر في الدم بعد الوجبات."
-      },
-      {
-        id: 12, row: 2, col: 3, letter: "ب",
-        question: "ما الفاكهة التي كان النبي ﷺ يأكلها مع الرطب ليوازن بين حرارة الرطب وبرودتها؟",
-        options: ["البطيخ", "البرتقال", "البرقوق"],
-        answer: "البطيخ",
-        evidence: "عن عائشة رضي الله عنها قالت: «كَانَ رَسُولُ اللَّهِ ﷺ يَأْكُلُ البِطِّيخَ بِالرُّطَبِ، فَيَقُولُ: نَكْسِرُ حَرَّ هَذَا بِبَرْدِ هَذَا، وَبَرْدَ هَذَا بِحَرِّ هَذَا» (رواه أبو داود والترمذي، وصححه الألباني).",
-        info: "يجمع البطيخ بين الترطيب العالي ومضاد الأكسدة «الليكوبين»، مما يوازن الطاقة السريعة والألياف الموجودة في الرطب."
-      },
-      {
-        id: 13, row: 2, col: 4, letter: "ث",
+        id: 7, row: 2, col: 2, letter: "ث",
         question: "ما المقدار الذي أوصى به النبي ﷺ للطعام عند الأكل للحفاظ على الصحة وتجنّب التخمة؟",
         options: ["ثلث المعدة", "ثُمن المعدة", "ثلاثة أرباع المعدة"],
         answer: "ثلث المعدة",
@@ -1200,18 +1152,18 @@
       const container = document.getElementById("hexContainer");
       container.innerHTML = "";
 
-      const r = 56;
-      const dx = r * Math.sqrt(3) + 5;
-      const dy = r * 1.5 + 3;
-      const rowCounts = { 0: 5, 1: 4, 2: 5 };
-      const totalWidth = 660;
+      const r = 68;
+      const dx = r * Math.sqrt(3) + 6;
+      const dy = r * 1.5 + 4;
+      const rowCounts = { 0: 3, 1: 2, 2: 3 };
+      const totalWidth = 460;
 
       cellsData.forEach((cell) => {
         const countInRow = rowCounts[cell.row];
         const rowSpan = (countInRow - 1) * dx;
         const startX = (totalWidth - rowSpan) / 2;
         const cx = startX + cell.col * dx;
-        const cy = 68 + cell.row * dy;
+        const cy = 76 + cell.row * dy;
 
         const owner = owners[cell.id];
         let fill = "url(#gradCoral)";
@@ -1232,12 +1184,12 @@
 
         const inner = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
         inner.setAttribute("class", "hex-inner");
-        inner.setAttribute("points", getHexPoints(cx, cy, r - 7));
+        inner.setAttribute("points", getHexPoints(cx, cy, r - 8));
 
         const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
         text.setAttribute("class", "hex-letter");
         text.setAttribute("x", cx);
-        text.setAttribute("y", owner ? cy - 5 : cy);
+        text.setAttribute("y", owner ? cy - 6 : cy);
         text.textContent = cell.letter;
 
         g.appendChild(poly);
@@ -1248,7 +1200,7 @@
           const check = document.createElementNS("http://www.w3.org/2000/svg", "text");
           check.setAttribute("class", "hex-check");
           check.setAttribute("x", cx);
-          check.setAttribute("y", cy + 28);
+          check.setAttribute("y", cy + 33);
           check.textContent = "✓";
           g.appendChild(check);
         }
@@ -1289,7 +1241,7 @@
       const conquered = Object.keys(owners).length;
       const pct = Math.round((conquered / cellsData.length) * 100);
       document.getElementById("progressFill").style.width = `${pct}%`;
-      document.getElementById("progressLabel").textContent = `${conquered} / ${cellsData.length} خلية`;
+      document.getElementById("progressLabel").textContent = `المكتسب: ${conquered} من ${cellsData.length}`;
 
       const bonusBtn = document.getElementById("bonusBtn");
       const bonusBadge = document.getElementById("bonusBadge");
