@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="شفاء في حرف" />
+  <meta name="theme-color" content="#261c38" />
+  <title>شفاء في حرف</title>
+  <style>
+    :root {
+      --bg: #261c38;
+      --card: #322549;
+      --card-border: rgba(255, 249, 245, 0.14);
+      --text: #fff9f5;
+      --muted: #d6cde6;
+      --accent: #ffd180;
+      --hex-default: #ff7a6e;
+      --hex-stroke: #fff9f5;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.16);
+      --wrong: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Tahoma, Arial, sans-serif;
+      direction: rtl;
+      overscroll-behavior-y: contain;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: clamp(13px, 3.4vw, 16px);
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .winner-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(255, 209, 128, 0.2), rgba(255, 122, 110, 0.18));
+      border: 1.5px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: center;
+      animation: popIn 0.25s ease;
+    }
+
+    .winner-banner.show {
+      display: block;
+    }
+
+    .winner-title {
+      margin: 0 0 4px;
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .winner-sub {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .team-box {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .team-box:active {
+      transform: scale(0.98);
+    }
+
+    .team-box.green.active {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .team-box.blue.active {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+    }
+
+    .team-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .team-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: clamp(14px, 3.8vw, 17px);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.green { background: var(--green); }
+    .dot.blue { background: var(--blue); }
+
+    .team-turn {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .team-box.active .team-turn {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .team-score {
+      font-size: clamp(24px, 6vw, 32px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .team-box.green .team-score { color: #4ade80; }
+    .team-box.blue .team-score { color: #60a5fa; }
+
+    .board-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    svg#honeycomb {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+      overflow: visible;
+      touch-action: manipulation;
+    }
+
+    .hex-poly {
+      stroke: var(--hex-stroke);
+      stroke-width: 4;
+      stroke-linejoin: round;
+      cursor: pointer;
+      transition: fill 0.2s ease, filter 0.15s ease;
+    }
+
+    .hex-group {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .hex-group:hover .hex-poly {
+      filter: brightness(1.07);
+    }
+
+    .hex-group:active .hex-poly {
+      filter: brightness(0.95);
+    }
+
+    .hex-letter {
+      fill: var(--text);
+      font-size: 34px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #1d142b;
+      border-color: transparent;
+    }
+
+    /* نافذة السؤال */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 8, 20, 0.8);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: #2e2242;
+      border: 1px solid rgba(255, 249, 245, 0.2);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge-letter {
+      background: var(--hex-default);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 16px;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .current-team-pill {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: clamp(17px, 4.4vw, 21px);
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1.5px solid rgba(255, 249, 245, 0.18);
+      border-radius: 14px;
+      padding: 14px 15px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--green);
+      color: #dcfce7;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--wrong);
+      color: #fee2e2;
+    }
+
+    .feedback-box {
+      display: none;
+      background: rgba(255, 209, 128, 0.1);
+      border: 1px solid rgba(255, 209, 128, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1 class="title">شفاء في حرف</h1>
+      <p class="subtitle">اختر حرفاً وأجب عن سؤال الطب النبوي لتكسب الخلية لفريقك</p>
+    </header>
+
+    <section id="winnerBanner" class="winner-banner" aria-live="polite">
+      <p id="winnerTitle" class="winner-title"></p>
+      <p id="winnerSub" class="winner-sub"></p>
+    </section>
+
+    <section class="scoreboard" aria-label="نتائج الفرق">
+      <div id="teamGreenBox" class="team-box green active" onclick="setActiveTeam('green')">
+        <div class="team-info">
+          <div class="team-name-row">
+            <span class="dot green"></span>
+            <span>الفريق الأخضر</span>
+          </div>
+          <span id="turnGreen" class="team-turn">دوره الآن</span>
+        </div>
+        <div id="scoreGreen" class="team-score">0</div>
+      </div>
+
+      <div id="teamBlueBox" class="team-box blue" onclick="setActiveTeam('blue')">
+        <div class="team-info">
+          <div class="team-name-row">
+            <span class="dot blue"></span>
+            <span>الفريق الأزرق</span>
+          </div>
+          <span id="turnBlue" class="team-turn">اضغط للتبديل</span>
+        </div>
+        <div id="scoreBlue" class="team-score">0</div>
+      </div>
+    </section>
+
+    <main class="board-wrap">
+      <svg id="honeycomb" viewBox="0 0 660 360" role="group" aria-label="خلية الحروف"></svg>
+    </main>
+
+    <section class="controls">
+      <button class="btn" type="button" onclick="switchTurn()">تبديل الدور</button>
+      <button class="btn" type="button" onclick="resetGame()">إعادة اللعبة</button>
+    </section>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalQuestion" onclick="handleBackdropClick(event)">
+    <div class="modal">
+      <div class="modal-top">
+        <span id="modalLetter" class="badge-letter">حرف (ع)</span>
+        <span id="modalTeamPill" class="current-team-pill">الدور: الفريق الأخضر</span>
+      </div>
+
+      <p id="modalQuestion" class="question-text"></p>
+
+      <div id="optionsList" class="options"></div>
+
+      <div id="feedbackBox" class="feedback-box">
+        <div id="feedbackTitle" class="feedback-title"></div>
+        <div id="feedbackInfo"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeModal()">إغلاق</button>
+        <button id="nextTurnBtn" class="btn primary" type="button" style="display: none;" onclick="completeTurnAndClose()">متابعة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ترتيب الصفوف: 5 خلايا فوق، 4 بالوسط، 5 تحت (المجموع 14 خلية)
+    const cellsData = [
+      // الصف الأول (5)
+      {
+        id: 0, row: 0, col: 0, letter: "ع",
+        question: "ما المادة الطبيعية التي ورد في القرآن أن فيها شفاءً للناس؟",
+        options: ["العسل", "العصفر", "العنب"],
+        answer: "العسل",
+        info: "يمتلك العسل خصائص مهدئة ومضادة للبكتيريا، ويدعم المناعة ويلطف الحلق والهضم."
+      },
+      {
+        id: 1, row: 0, col: 1, letter: "ح",
+        question: "ما البذرة السوداء التي ورد في الحديث أن فيها شفاءً من كل داء إلا السام؟",
+        options: ["الحبة السوداء", "الحلبة", "الحناء"],
+        answer: "الحبة السوداء",
+        info: "تحتوي على مركبات فعالة مثل الثيموكينون، وتساعد في دعم المناعة وتخفيف الالتهابات باعتدال."
+      },
+      {
+        id: 2, row: 0, col: 2, letter: "ت",
+        question: "ما الثمرة المباركة التي أقسم الله بها في القرآن وتُعد غنية بالألياف والطاقة؟",
+        options: ["التين", "التمر", "التفاح"],
+        answer: "التين",
+        info: "غني بالألياف والمعادن مثل البوتاسيوم والكالسيوم، مما يدعم الهضم ويعطي شعوراً بالشبع."
+      },
+      {
+        id: 3, row: 0, col: 3, letter: "ز",
+        question: "ما الزيت المبارك المرتبط بشجرة مذكورة في القرآن وله استخدامات غذائية وعلاجية؟",
+        options: ["زيت الزيتون", "زيت الزنجبيل", "الزعتر"],
+        answer: "زيت الزيتون",
+        info: "غني بالدهون النافعة ومضادات الأكسدة، ويدعم صحة القلب والجلد ضمن نظام غذائي متوازن."
+      },
+      {
+        id: 4, row: 0, col: 4, letter: "س",
+        question: "ما الأداة النبوية لتنظيف الفم والأسنان التي تُعد سنة مؤكدة؟",
+        options: ["السواك", "السدر", "السنا"],
+        answer: "السواك",
+        info: "يحتوي خشب الأراك على مواد طبيعية تساعد في تقليل البكتيريا ودعم صحة اللثة والأسنان."
+      },
+
+      // الصف الثاني (4)
+      {
+        id: 5, row: 1, col: 0, letter: "م",
+        question: "ما الماء المبارك الذي يُستحب شربه بنية الشفاء؟",
+        options: ["ماء زمزم", "الميرمية", "المرّ"],
+        answer: "ماء زمزم",
+        info: "ورد في السنة أن ماء زمزم لما شُرب له، وهو مصدر ترطيب غني بالمعادن الذائبة."
+      },
+      {
+        id: 6, row: 1, col: 1, letter: "ل",
+        question: "ما المشروب أو المادة اللبنية المذكورة في السنة كغذاء متكامل مبارك؟",
+        options: ["اللبن", "اللوز", "الليمون"],
+        answer: "اللبن",
+        info: "مصدر جيد للبروتين والكالسيوم والفيتامينات لدعم العظام والعضلات وإمداد الجسم بالطاقة."
+      },
+      {
+        id: 7, row: 1, col: 2, letter: "ر",
+        question: "ما الفاكهة المذكورة في القرآن وتتميز بلونها الأحمر وبذورها الغنية بمضادات الأكسدة؟",
+        options: ["الرمان", "الريحان", "الرطب"],
+        answer: "الرمان",
+        info: "غني بمضادات الأكسدة والفيتامينات التي تدعم صحة القلب وتقلل الإجهاد التأكسدي."
+      },
+      {
+        id: 8, row: 1, col: 3, letter: "ش",
+        question: "ما الحبوب أو الطعام الذي يُعد منه طعام «التلبينة» النبوية لتهدئة النفس؟",
+        options: ["الشعير", "الشمر", "الشوفان"],
+        answer: "الشعير",
+        info: "التلبينة من الشعير تجمّ الفؤاد وتذهب ببعض الحزن، والشعير غني بالألياف المفيدة للهضم والشبع."
+      },
+
+      // الصف الثالث (5)
+      {
+        id: 9, row: 2, col: 0, letter: "خ",
+        question: "ما السائل الناتج عن تخمير عصير العنب أو التمر ويُستخدم في الطب النبوي كإدام؟",
+        options: ["الخل", "الخردل", "الخس"],
+        answer: "الخل",
+        info: "ورد في السنة مدح الخل كإدام، ويُستخدم باعتدال في الأطعمة وله دور في دعم الهضم."
+      },
+      {
+        id: 10, row: 2, col: 1, letter: "ق",
+        question: "ما العود النباتي الذي ذكر النبي ﷺ أن فيه سبعة أشفية (مثل القسط الهندي أو البحري)؟",
+        options: ["القسط", "القرنفل", "القرفة"],
+        answer: "القسط",
+        info: "ورد في السنة النبوية الصحيحة ذكر القسط/العود الهندي والتداوي به، ويُعرف بخصائصه المهدئة ودعمه للجهاز التنفسي والمناعة عند استخدامه باعتدال."
+      },
+      {
+        id: 11, row: 2, col: 2, letter: "ك",
+        question: "ما النبات البري الذي ورد في الحديث النبوي أنه من المن وماؤه شفاء للعين؟",
+        options: ["الكمأة", "الكركم", "الكمون"],
+        answer: "الكمأة",
+        info: "ثبت في السنة النبوية قول النبي ﷺ: «الكمأة من المن وماؤها شفاء للعين»، وهي من الفطريات البرية الموسمية التي تحتاج إلى تنظيف جيد قبل الطهي."
+      },
+      {
+        id: 12, row: 2, col: 3, letter: "ب",
+        question: "ما النبات المذكور في القرآن الكريم ضمن الطعام الذي يخرجه الله من الأرض مع الثوم والعدس؟",
+        options: ["البصل", "البابونج", "البرتقال"],
+        answer: "البصل",
+        info: "ورد ذكر البصل في القرآن الكريم، وفي السنة النبوية يُستحب طهيه لإزالة رائحته القوية قبل الذهاب إلى المسجد أو مخالطة الناس."
+      },
+      {
+        id: 13, row: 2, col: 4, letter: "ج",
+        question: "ما الوسيلة العلاجية التي أثنى عليها النبي ﷺ ووصفها بأنها من أمثل ما تداوى به الناس؟",
+        options: ["الحجامة", "الحلبة", "الحناء"],
+        answer: "الحجامة",
+        info: "ثبت في الصحيحين أن النبي ﷺ احتجم وأثنى على الحجامة، وتعتمد على إخراج الدم السطحي من مواضع محددة بأدوات معقمة ومتخصصين."
+      }
+    ];
+
+    let activeTeam = "green";
+    let scores = { green: 0, blue: 0 };
+    let owners = {};
+    let currentCell = null;
+    let answeredInModal = false;
+
+    function shuffleArray(items) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function getHexPoints(cx, cy, r) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const angleDeg = 60 * i - 90;
+        const rad = (Math.PI / 180) * angleDeg;
+        const x = cx + r * Math.cos(rad);
+        const y = cy + r * Math.sin(rad);
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      return pts.join(" ");
+    }
+
+    function renderBoard() {
+      const svg = document.getElementById("honeycomb");
+      svg.innerHTML = "";
+
+      const r = 56;
+      const dx = r * Math.sqrt(3) + 4;
+      const dy = r * 1.5 + 2;
+
+      const rowCounts = { 0: 5, 1: 4, 2: 5 };
+      const totalWidth = 660;
+
+      cellsData.forEach((cell) => {
+        const countInRow = rowCounts[cell.row];
+        const rowSpan = (countInRow - 1) * dx;
+        const startX = (totalWidth - rowSpan) / 2;
+        const cx = startX + cell.col * dx;
+        const cy = 68 + cell.row * dy;
+
+        const owner = owners[cell.id];
+        let fill = "#ff7a6e";
+        if (owner === "green") fill = "#22c55e";
+        if (owner === "blue") fill = "#3b82f6";
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "hex-group");
+        g.addEventListener("click", () => openQuestion(cell.id));
+
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("class", "hex-poly");
+        poly.setAttribute("points", getHexPoints(cx, cy, r));
+        poly.setAttribute("fill", fill);
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("class", "hex-letter");
+        text.setAttribute("x", cx);
+        text.setAttribute("y", cy);
+        text.textContent = cell.letter;
+
+        g.appendChild(poly);
+        g.appendChild(text);
+        svg.appendChild(g);
+      });
+    }
+
+    function checkWinner() {
+      const banner = document.getElementById("winnerBanner");
+      const title = document.getElementById("winnerTitle");
+      const sub = document.getElementById("winnerSub");
+
+      if (Object.keys(owners).length === cellsData.length) {
+        if (scores.green > scores.blue) {
+          title.textContent = "مبارك! فاز الفريق الأخضر";
+          sub.textContent = `النتيجة النهائية: الأخضر (${scores.green}) — الأزرق (${scores.blue})`;
+        } else if (scores.blue > scores.green) {
+          title.textContent = "مبارك! فاز الفريق الأزرق";
+          sub.textContent = `النتيجة النهائية: الأزرق (${scores.blue}) — الأخضر (${scores.green})`;
+        } else {
+          title.textContent = "انتهت اللعبة بالتعادل!";
+          sub.textContent = `كلا الفريقين حصل على ${scores.green} نقاط`;
+        }
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    function updateScoreboard() {
+      document.getElementById("scoreGreen").textContent = scores.green;
+      document.getElementById("scoreBlue").textContent = scores.blue;
+
+      const greenBox = document.getElementById("teamGreenBox");
+      const blueBox = document.getElementById("teamBlueBox");
+      const turnGreen = document.getElementById("turnGreen");
+      const turnBlue = document.getElementById("turnBlue");
+
+      if (activeTeam === "green") {
+        greenBox.classList.add("active");
+        blueBox.classList.remove("active");
+        turnGreen.textContent = "دوره الآن";
+        turnBlue.textContent = "اضغط للتبديل";
+      } else {
+        blueBox.classList.add("active");
+        greenBox.classList.remove("active");
+        turnBlue.textContent = "دوره الآن";
+        turnGreen.textContent = "اضغط للتبديل";
+      }
+
+      checkWinner();
+    }
+
+    function setActiveTeam(team) {
+      activeTeam = team;
+      updateScoreboard();
+    }
+
+    function switchTurn() {
+      activeTeam = activeTeam === "green" ? "blue" : "green";
+      updateScoreboard();
+    }
+
+    function openQuestion(cellId) {
+      const cell = cellsData.find((c) => c.id === cellId);
+      if (!cell) return;
+
+      currentCell = cell;
+      answeredInModal = false;
+
+      document.getElementById("modalLetter").textContent = `حرف (${cell.letter})`;
+      const teamLabel = activeTeam === "green" ? "الدور: الفريق الأخضر" : "الدور: الفريق الأزرق";
+      document.getElementById("modalTeamPill").textContent = teamLabel;
+      document.getElementById("modalQuestion").textContent = cell.question;
+
+      const feedbackBox = document.getElementById("feedbackBox");
+      feedbackBox.classList.remove("show");
+      document.getElementById("feedbackTitle").textContent = "";
+      document.getElementById("feedbackInfo").textContent = "";
+      document.getElementById("nextTurnBtn").style.display = "none";
+
+      const optionsList = document.getElementById("optionsList");
+      optionsList.innerHTML = "";
+
+      const shuffledOptions = shuffleArray(cell.options);
+      shuffledOptions.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.type = "button";
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(btn, opt);
+        optionsList.appendChild(btn);
+      });
+
+      document.body.style.overflow = "hidden";
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function selectOption(clickedBtn, chosenOption) {
+      if (answeredInModal || !currentCell) return;
+      answeredInModal = true;
+
+      const allBtns = document.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      const isCorrect = chosenOption === currentCell.answer;
+      const feedbackBox = document.getElementById("feedbackBox");
+      const feedbackTitle = document.getElementById("feedbackTitle");
+      const feedbackInfo = document.getElementById("feedbackInfo");
+
+      if (isCorrect) {
+        clickedBtn.classList.add("correct");
+
+        const prevOwner = owners[currentCell.id];
+        if (prevOwner && prevOwner !== activeTeam) {
+          scores[prevOwner] = Math.max(0, scores[prevOwner] - 1);
+        }
+        if (prevOwner !== activeTeam) {
+          scores[activeTeam] += 1;
+          owners[currentCell.id] = activeTeam;
+        }
+
+        renderBoard();
+        updateScoreboard();
+
+        const winnerName = activeTeam === "green" ? "الفريق الأخضر" : "الفريق الأزرق";
+        feedbackTitle.textContent = `إجابة صحيحة! كسب ${winnerName} الخلية (${currentCell.letter})`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        allBtns.forEach((b) => {
+          if (b.textContent === currentCell.answer) {
+            b.classList.add("correct");
+          }
+        });
+        feedbackTitle.textContent = `إجابة غير صحيحة — الإجابة الصحيحة: ${currentCell.answer}`;
+      }
+
+      feedbackInfo.textContent = currentCell.info;
+      feedbackBox.classList.add("show");
+      document.getElementById("nextTurnBtn").style.display = "inline-block";
+    }
+
+    function completeTurnAndClose() {
+      closeModal();
+      switchTurn();
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target === document.getElementById("modalBackdrop")) {
+        if (answeredInModal) {
+          completeTurnAndClose();
+        } else {
+          closeModal();
+        }
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      document.body.style.overflow = "";
+      currentCell = null;
+    }
+
+    function resetGame() {
+      scores = { green: 0, blue: 0 };
+      owners = {};
+      activeTeam = "green";
+      renderBoard();
+      updateScoreboard();
+    }
+
+    renderBoard();
+    updateScoreboard();
+  </script>
+</body>
+</html>
